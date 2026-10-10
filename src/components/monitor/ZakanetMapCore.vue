@@ -19,32 +19,67 @@ let map = null
 const markers = new Map()
 let hasFitted = false
 
+// Popup Leaflet dirender sebagai HTML string mentah (di luar reaktivitas
+// Vue) — inactive_note adalah free-text yang ditulis admin di
+// zakanet-monitoring-frontend, wajib di-escape sebelum masuk ke sini.
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[ch])
+}
+
+function nodeStatusClass(status) {
+  if (status === 'inactive') return 'is-inactive'
+  if (status === 'offline') return 'is-offline'
+  return 'is-online'
+}
+
 function nodeDivIcon(status) {
-  const offline = status === 'offline'
+  // "inactive" (dinonaktifkan manual lewat zakanet-monitoring-frontend)
+  // sengaja TIDAK pakai pulse — abu-abu statis, beda dari offline (merah
+  // berdenyut = gangguan yang perlu perhatian) supaya tidak tertukar.
+  const statusClass = nodeStatusClass(status)
+  const pulse = status === 'inactive' ? '' : `<span class="zm-pulse"></span>`
   return L.divIcon({
     className: 'zm-marker-wrap',
     iconSize: [16, 16],
     iconAnchor: [8, 8],
     popupAnchor: [0, -10],
-    html: `<span class="zm-marker ${offline ? 'is-offline' : 'is-online'}">
-             <span class="zm-pulse"></span><span class="zm-core"></span>
+    html: `<span class="zm-marker ${statusClass}">
+             ${pulse}<span class="zm-core"></span>
            </span>`,
   })
 }
 
+// Dashboard ini read-only (tidak ada aksi set-inactive/aktifkan di sini —
+// itu dikelola dari zakanet-monitoring-frontend), jadi popup cuma
+// menampilkan info, tanpa tombol aksi.
 function popupContent(c) {
+  let statusSection
+  if (c.status === 'inactive') {
+    statusSection = `
+      <div class="zm-inactive-note">
+        Client tidak aktif karena ${escapeHtml(c.inactive_note || '-')}, sejak ${timeAgo(c.inactive_since)}
+      </div>
+    `
+  } else {
+    statusSection = `
+      <div><strong>Status:</strong>
+        <span class="${c.status === 'online' ? 'zm-status-online' : 'zm-status-offline'}">${c.status.toUpperCase()}</span>
+      </div>
+      <div><strong>${c.status === 'offline' ? 'Down sejak' : 'Last ping'}:</strong> ${
+        c.status === 'offline' ? offlineDuration(offlineSince(c)) : timeAgo(c.last_ping)
+      }</div>
+    `
+  }
+
   return `
     <div class="zm-popup">
-      <span class="zm-popup-title">${c.name}</span>
+      <span class="zm-popup-title">${escapeHtml(c.name)}</span>
       <div class="zm-popup-body">
-        <div><strong>IP:</strong> ${c.ip_address}</div>
+        <div><strong>IP:</strong> ${escapeHtml(c.ip_address)}</div>
         <div><strong>Cluster:</strong> ${store.clusterNameOf(c.cluster_id)}</div>
-        <div><strong>Status:</strong>
-          <span class="${c.status === 'online' ? 'zm-status-online' : 'zm-status-offline'}">${c.status.toUpperCase()}</span>
-        </div>
-        <div><strong>${c.status === 'offline' ? 'Down sejak' : 'Last ping'}:</strong> ${
-          c.status === 'offline' ? offlineDuration(offlineSince(c)) : timeAgo(c.last_ping)
-        }</div>
+        ${statusSection}
       </div>
     </div>
   `
@@ -163,6 +198,7 @@ watch(
     <div v-if="showLegend" class="zm-legend">
       <span><span class="dot dot-online"></span>Online <b class="clr-green">{{ store.onlineCount }}</b></span>
       <span><span class="dot dot-offline"></span>Offline <b class="clr-red">{{ store.offlineCount }}</b></span>
+      <span><span class="dot dot-inactive"></span>Tidak Aktif <b class="clr-gray">{{ store.inactiveCount }}</b></span>
     </div>
   </div>
 </template>
@@ -171,10 +207,12 @@ watch(
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .clr-green { color: var(--green); }
 .clr-red   { color: var(--red); }
+.clr-gray  { color: var(--text2); }
 
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.dot-online  { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-.dot-offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+.dot-online   { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.dot-offline  { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+.dot-inactive { background: var(--text2); box-shadow: 0 0 6px rgba(136, 153, 187, 0.5); }
 
 .zm-map-shell {
   position: relative;
@@ -220,6 +258,7 @@ watch(
 .zm-marker.is-online  .zm-pulse { border: 1.5px solid #00e5a0; animation: zmPulse 2.4s ease-out infinite; }
 .zm-marker.is-offline .zm-core  { background: #ff4757; box-shadow: 0 0 12px #ff4757; }
 .zm-marker.is-offline .zm-pulse { border: 1.5px solid #ff4757; animation: zmPulse 1.6s ease-out infinite; }
+.zm-marker.is-inactive .zm-core { background: #8c96aa; box-shadow: 0 0 6px rgba(140, 150, 170, 0.5); }
 @keyframes zmPulse { 0% { transform: scale(0.5); opacity: 0.7; } 70% { opacity: 0; } 100% { transform: scale(3); opacity: 0; } }
 
 .zm-popup .zm-popup-title { font-size: 14px; font-weight: 600; color: #e8edf5; }
@@ -230,6 +269,7 @@ watch(
 .zm-popup .zm-popup-body strong { color: #e8edf5; font-weight: 600; }
 .zm-status-online  { color: #00e5a0; font-weight: 600; }
 .zm-status-offline { color: #ff4757; font-weight: 600; }
+.zm-inactive-note { color: #8c96aa; line-height: 1.5; }
 
 .leaflet-popup-content-wrapper {
   background: #151a24 !important;

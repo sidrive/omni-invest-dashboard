@@ -17,6 +17,10 @@ export const useMonitorStore = defineStore('monitor', () => {
   const totalCount = computed(() => clients.value.length)
   const onlineCount = computed(() => clients.value.filter((c) => c.status === 'online').length)
   const offlineCount = computed(() => clients.value.filter((c) => c.status === 'offline').length)
+  // "inactive" = dinonaktifkan manual lewat zakanet-monitoring-frontend
+  // (bukan gangguan jaringan) — dihitung terpisah dari offline supaya tidak
+  // ikut mempengaruhi uptimePct (device yang sengaja dimatikan bukan insiden).
+  const inactiveCount = computed(() => clients.value.filter((c) => c.status === 'inactive').length)
   const uptimePct = computed(() =>
     totalCount.value ? Math.round((onlineCount.value / totalCount.value) * 1000) / 10 : 0,
   )
@@ -31,6 +35,16 @@ export const useMonitorStore = defineStore('monitor', () => {
         (a, b) =>
           (parseDateSafe(offlineSince(a))?.getTime() ?? 0) -
           (parseDateSafe(offlineSince(b))?.getTime() ?? 0),
+      ),
+  )
+  const inactiveList = computed(() =>
+    clients.value
+      .filter((c) => c.status === 'inactive')
+      .slice()
+      .sort(
+        (a, b) =>
+          (parseDateSafe(a.inactive_since)?.getTime() ?? 0) -
+          (parseDateSafe(b.inactive_since)?.getTime() ?? 0),
       ),
   )
 
@@ -98,8 +112,10 @@ export const useMonitorStore = defineStore('monitor', () => {
     totalCount,
     onlineCount,
     offlineCount,
+    inactiveCount,
     uptimePct,
     offlineList,
+    inactiveList,
     clusterNameOf,
     fetchClients,
     fetchClusters,

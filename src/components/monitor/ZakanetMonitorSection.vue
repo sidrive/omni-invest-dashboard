@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted } from 'vue'
 import { useMonitorStore } from '@/stores/monitor'
-import { offlineSince, offlineDuration } from '@/utils/time'
+import { offlineSince, offlineDuration, timeAgo } from '@/utils/time'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import ZakanetMapCore from '@/components/monitor/ZakanetMapCore.vue'
 
@@ -67,33 +67,60 @@ onUnmounted(() => {
             <div class="zm-toggle-head"><span class="dot dot-offline"></span>Offline</div>
             <div class="zm-toggle-value mono">{{ store.offlineCount }}</div>
           </div>
+          <div class="zm-toggle inactive">
+            <div class="zm-toggle-head"><span class="dot dot-inactive"></span>Tidak Aktif</div>
+            <div class="zm-toggle-value mono">{{ store.inactiveCount }}</div>
+          </div>
         </div>
         <div class="zm-hint">{{ store.uptimePct }}% uptime</div>
 
-        <div class="zm-offline-panel">
-          <div class="zm-offline-header">
-            <span class="zm-offline-title">Perangkat Offline</span>
-            <span class="zm-offline-badge">{{ store.offlineList.length }}</span>
-          </div>
-          <div class="zm-offline-list">
-            <div v-if="store.loading && !store.clients.length" class="zm-loading">
-              <LoadingSpinner size="sm" /><span>Memuat data node...</span>
+        <div class="zm-lists">
+          <div class="zm-offline-panel">
+            <div class="zm-offline-header">
+              <span class="zm-offline-title">Perangkat Offline</span>
+              <span class="zm-offline-badge">{{ store.offlineList.length }}</span>
             </div>
-            <template v-else>
-              <div v-for="d in store.offlineList" :key="d.client_id" class="zm-offline-row">
-                <span class="dot dot-offline"></span>
+            <div class="zm-offline-list">
+              <div v-if="store.loading && !store.clients.length" class="zm-loading">
+                <LoadingSpinner size="sm" /><span>Memuat data node...</span>
+              </div>
+              <template v-else>
+                <div v-for="d in store.offlineList" :key="d.client_id" class="zm-offline-row">
+                  <span class="dot dot-offline"></span>
+                  <div class="zm-offline-row-main">
+                    <div class="zm-offline-row-name">{{ d.name }}</div>
+                    <div class="zm-offline-row-meta mono">
+                      {{ store.clusterNameOf(d.cluster_id) }} · {{ d.ip_address }}
+                    </div>
+                  </div>
+                  <div class="zm-offline-row-ago">{{ offlineDuration(offlineSince(d)) }}</div>
+                </div>
+                <div v-if="!store.offlineList.length" class="zm-offline-empty">
+                  Tidak ada perangkat offline.
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div class="zm-offline-panel zm-inactive-panel">
+            <div class="zm-offline-header">
+              <span class="zm-offline-title">Perangkat Tidak Aktif</span>
+              <span class="zm-offline-badge zm-inactive-badge">{{ store.inactiveList.length }}</span>
+            </div>
+            <div class="zm-offline-list">
+              <div v-for="d in store.inactiveList" :key="d.client_id" class="zm-offline-row zm-inactive-row">
+                <span class="dot dot-inactive"></span>
                 <div class="zm-offline-row-main">
                   <div class="zm-offline-row-name">{{ d.name }}</div>
                   <div class="zm-offline-row-meta mono">
-                    {{ store.clusterNameOf(d.cluster_id) }} · {{ d.ip_address }}
+                    {{ d.inactive_note || '-' }} · {{ timeAgo(d.inactive_since) }}
                   </div>
                 </div>
-                <div class="zm-offline-row-ago">{{ offlineDuration(offlineSince(d)) }}</div>
               </div>
-              <div v-if="!store.offlineList.length" class="zm-offline-empty">
-                Tidak ada perangkat offline.
+              <div v-if="!store.inactiveList.length" class="zm-offline-empty">
+                Tidak ada perangkat tidak aktif.
               </div>
-            </template>
+            </div>
           </div>
         </div>
       </div>
@@ -160,22 +187,33 @@ onUnmounted(() => {
   border: 1px solid var(--border);
   background: var(--surface);
 }
-.zm-toggle.online  { border-color: rgba(0, 229, 160, 0.3); background: rgba(0, 229, 160, 0.06); }
-.zm-toggle.offline { border-color: rgba(255, 71, 87, 0.3); background: rgba(255, 71, 87, 0.06); }
+.zm-toggle.online   { border-color: rgba(0, 229, 160, 0.3); background: rgba(0, 229, 160, 0.06); }
+.zm-toggle.offline  { border-color: rgba(255, 71, 87, 0.3); background: rgba(255, 71, 87, 0.06); }
+.zm-toggle.inactive { border-color: rgba(140, 150, 170, 0.3); background: rgba(140, 150, 170, 0.06); }
 .zm-toggle-head {
   display: flex; align-items: center; gap: 6px;
   font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--text3);
 }
 .zm-toggle-value { font-size: 24px; font-weight: 700; margin-top: 3px; }
-.zm-toggle.online  .zm-toggle-value { color: var(--green); }
-.zm-toggle.offline .zm-toggle-value { color: var(--red); }
+.zm-toggle.online   .zm-toggle-value { color: var(--green); }
+.zm-toggle.offline  .zm-toggle-value { color: var(--red); }
+.zm-toggle.inactive .zm-toggle-value { color: var(--text2); }
 
 .zm-hint { font-size: 11px; color: var(--text3); text-align: center; }
 
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.dot-online  { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-.dot-offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+.dot-online   { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.dot-offline  { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+.dot-inactive { background: var(--text2); box-shadow: 0 0 6px rgba(136, 153, 187, 0.5); }
+
+.zm-lists {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 
 .zm-offline-panel {
   flex: 1;
@@ -185,6 +223,8 @@ onUnmounted(() => {
   border-top: 1px solid var(--border);
   padding-top: 12px;
 }
+.zm-inactive-badge { color: var(--text2); background: rgba(136, 153, 187, 0.14); border-color: rgba(136, 153, 187, 0.3); }
+.zm-inactive-row { background: rgba(140, 150, 170, 0.04); border-color: rgba(140, 150, 170, 0.12); }
 .zm-offline-header { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; flex: none; }
 .zm-offline-title { font-size: 13px; font-weight: 600; color: var(--text); }
 .zm-offline-badge {

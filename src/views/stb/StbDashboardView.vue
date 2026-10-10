@@ -12,7 +12,7 @@ import AdzanTakeoverOverlay from '@/components/adzan/AdzanTakeoverOverlay.vue'
 import { formatRupiah, formatJuta } from '@/utils/formatters'
 import { generateSparklineData } from '@/utils/calculator'
 import { formatCountdown } from '@/utils/adzanFormat'
-import { offlineSince, offlineDuration } from '@/utils/time'
+import { offlineSince, offlineDuration, timeAgo } from '@/utils/time'
 import PriceSparkline from '@/components/charts/PriceSparkline.vue'
 
 const reportStore = useReportStore()
@@ -252,6 +252,10 @@ onUnmounted(() => {
             <div class="stb-stat-value mono clr-red">{{ monitorStore.offlineCount }}</div>
           </div>
           <div class="stb-mini-stat">
+            <div class="stb-stat-label">Tidak Aktif</div>
+            <div class="stb-stat-value mono clr-muted">{{ monitorStore.inactiveCount }}</div>
+          </div>
+          <div class="stb-mini-stat">
             <div class="stb-stat-label">Uptime</div>
             <div class="stb-stat-value mono">{{ monitorStore.uptimePct }}%</div>
           </div>
@@ -276,6 +280,23 @@ onUnmounted(() => {
               <div class="stb-offline-row-ago">{{ offlineDuration(offlineSince(d)) }}</div>
             </div>
             <div v-if="!monitorStore.offlineList.length" class="stb-empty">Semua node online.</div>
+          </div>
+        </div>
+
+        <div class="stb-offline-panel stb-inactive-panel">
+          <div class="stb-offline-header">
+            <span>Perangkat Tidak Aktif</span>
+            <span class="stb-offline-badge stb-inactive-badge">{{ monitorStore.inactiveList.length }}</span>
+          </div>
+          <div class="stb-offline-list">
+            <div v-for="d in monitorStore.inactiveList" :key="d.client_id" class="stb-offline-row stb-inactive-row">
+              <span class="dot dot-inactive"></span>
+              <div class="stb-offline-row-main">
+                <div class="stb-offline-row-name">{{ d.name }}</div>
+                <div class="stb-offline-row-meta mono">{{ d.inactive_note || '-' }} · {{ timeAgo(d.inactive_since) }}</div>
+              </div>
+            </div>
+            <div v-if="!monitorStore.inactiveList.length" class="stb-empty">Tidak ada perangkat tidak aktif.</div>
           </div>
         </div>
       </div>
@@ -314,6 +335,7 @@ onUnmounted(() => {
 
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .dot-offline { background: var(--stb-red); box-shadow: 0 0 6px var(--stb-red); }
+.dot-inactive { background: var(--stb-text3); box-shadow: 0 0 5px rgba(140, 150, 170, 0.5); }
 
 /* Viewport asli: full-screen. Frame di bawah mengisi 100% dari ini secara
    fluid (BUKAN transform:scale() — desain "STB Dashboard Unified" aslinya
@@ -386,7 +408,7 @@ onUnmounted(() => {
 
 /* ── Stat grids ── */
 .stb-stat-grid { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.stb-stat-row  { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stb-stat-row  { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .stb-stat, .stb-mini-stat {
   background: var(--stb-card-bg); border: 1px solid var(--stb-border); border-radius: 6px;
   padding: 8px 10px;
@@ -441,6 +463,13 @@ onUnmounted(() => {
 .stb-offline-row-name { font-size: 10.5px; font-weight: 600; color: var(--stb-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stb-offline-row-meta { font-size: 9px; color: var(--stb-text3); }
 .stb-offline-row-ago { font-size: 9.5px; color: var(--stb-text2); flex: none; }
+
+/* Panel "Tidak Aktif" — lebih pendek dari panel Offline, device nonaktif
+   biasanya lebih jarang/sedikit dibanding insiden offline, dan ruang
+   vertikal kiosk ini terbatas (map harus tetap kebagian ruang cukup). */
+.stb-inactive-panel { max-height: 110px; }
+.stb-inactive-badge { color: var(--stb-text3); background: rgba(140, 150, 170, 0.14); }
+.stb-inactive-row { background: rgba(140, 150, 170, 0.05); border-color: rgba(140, 150, 170, 0.14); }
 
 /* ── Footer (60px, sesuai desain) ── */
 .stb-footer {
