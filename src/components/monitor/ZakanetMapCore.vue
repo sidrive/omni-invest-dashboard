@@ -28,6 +28,17 @@ function escapeHtml(str) {
   })[ch])
 }
 
+// Client baru yang belum di-geo-tag (lat/lng null/NaN — mis. admin baru
+// menambah node di zakanet-monitoring-frontend sebelum sempat set lokasi)
+// HARUS dilewati sebelum masuk ke Leaflet — L.marker()/L.latLngBounds()
+// melempar exception untuk koordinat tidak valid, dan karena ini terjadi
+// di dalam forEach watcher, satu client bermasalah bisa menghentikan
+// proses render SELURUH client lain di iterasi setelahnya (peta jadi stuck
+// permanen sampai reload manual — fatal untuk STB kiosk yang unattended).
+function hasValidCoords(c) {
+  return Number.isFinite(c.lat) && Number.isFinite(c.lng)
+}
+
 function nodeStatusClass(status) {
   if (status === 'inactive') return 'is-inactive'
   if (status === 'offline') return 'is-offline'
@@ -86,7 +97,8 @@ function popupContent(c) {
 }
 
 function fitToClients(clients) {
-  if (!map || !clients.length) return
+  const validClients = clients.filter(hasValidCoords)
+  if (!map || !validClients.length) return
   // Paksa Leaflet re-baca ukuran container sebelum fitBounds — kalau tidak,
   // di beberapa perangkat (khususnya saat map berada di dalam ancestor yang
   // di-`transform: scale()` untuk letterbox STB, atau saat container belum
@@ -94,7 +106,7 @@ function fitToClients(clients) {
   // ukuran container yang salah/basi, sehingga zoom hasil fitBounds jadi
   // terlalu jauh dan node-node kelihatan menumpuk.
   map.invalidateSize()
-  const bounds = L.latLngBounds(clients.map((c) => [c.lat, c.lng]))
+  const bounds = L.latLngBounds(validClients.map((c) => [c.lat, c.lng]))
   map.fitBounds(bounds, { padding: [32, 32], maxZoom: 17 })
 }
 
@@ -162,6 +174,12 @@ watch(
 
     const seen = new Set()
     clients.forEach((c) => {
+      // Lewati client tanpa koordinat valid — biarkan "tidak seen" supaya
+      // marker lamanya (kalau ada, dari saat koordinatnya masih valid)
+      // ikut dibersihkan oleh loop removeLayer di bawah, bukan dibiarkan
+      // nyangkut di peta dengan posisi basi.
+      if (!hasValidCoords(c)) return
+
       seen.add(c.client_id)
       const icon = nodeDivIcon(c.status)
       let marker = markers.get(c.client_id)
@@ -171,6 +189,7 @@ watch(
         marker.addTo(map)
         markers.set(c.client_id, marker)
       } else {
+        marker.setLatLng([c.lat, c.lng])
         marker.setIcon(icon)
         marker.setPopupContent(popupContent(c))
       }
