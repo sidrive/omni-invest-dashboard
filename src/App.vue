@@ -5,6 +5,8 @@ import AppSidebar from '@/components/layout/AppSidebar.vue'
 import AppBottomNav from '@/components/layout/AppBottomNav.vue'
 import ToastNotif from '@/components/ui/ToastNotif.vue'
 import StbDashboardView from '@/views/stb/StbDashboardView.vue'
+import WeatherOverlayHost from '@/components/weather/WeatherOverlayHost.vue'
+import WeatherTestPanel from '@/components/weather/WeatherTestPanel.vue'
 import { useToast } from '@/composables/useToast'
 import { useSTBMode } from '@/composables/useSTBMode'
 
@@ -28,6 +30,12 @@ const { isSTB } = useSTBMode()
     <AppBottomNav />
     <ToastNotif />
   </div>
+
+  <!-- Overlay cuaca (web component vendored) + tombol testing-nya — di luar
+       percabangan STB/normal di atas supaya tampil di kedua mode. Lihat
+       src/vendor/cozy-weather-overlay/NOTICE.md. -->
+  <WeatherOverlayHost />
+  <WeatherTestPanel />
 </template>
 
 <style>

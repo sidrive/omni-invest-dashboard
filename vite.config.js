@@ -11,7 +11,18 @@ export default defineConfig(({ mode }) => {
   const zakanetApiOrigin = zakanetApiBase.replace(/\/api$/, '')
 
   return {
-    plugins: [vue()],
+    plugins: [
+      vue({
+        template: {
+          compilerOptions: {
+            // Web Component pihak ketiga (vendored di
+            // src/vendor/cozy-weather-overlay) — jangan coba resolve
+            // <cozy-weather-overlay> sebagai komponen Vue.
+            isCustomElement: (tag) => tag === 'cozy-weather-overlay',
+          },
+        },
+      }),
+    ],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
