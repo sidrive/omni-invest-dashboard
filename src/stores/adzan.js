@@ -2,13 +2,14 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { getTimings } from '@/api/adzan'
 import { ADZAN_LOCATION, ADZAN_EVENTS_META } from '@/config/adzan'
-import { toAladhanDateParam, dateKey, parseTimeOnDate } from '@/utils/adzanFormat'
+import { toAladhanDateParam, dateKey, parseTimeOnDate, formatHijri } from '@/utils/adzanFormat'
 
 export const useAdzanStore = defineStore('adzan', () => {
   // ── State ──
   const events = ref([]) // [{ key, label, hasIqomah, iqomahMinutes, time: Date }]
   const loading = ref(false)
   const error = ref(null)
+  const hijriText = ref(null) // "5 Rajab 1448 H" — dari data.date.hijri, null kalau tidak ada
   const cachedForDate = ref(null) // 'YYYY-MM-DD' — penanda jadwal ini untuk tanggal berapa
 
   // ── Getters ──
@@ -37,6 +38,7 @@ export const useAdzanStore = defineStore('adzan', () => {
         iqomahMinutes: meta.iqomahMinutes,
         time: parseTimeOnDate(timings[meta.aladhanKey], referenceDate),
       }))
+      hijriText.value = formatHijri(res.data?.data?.date?.hijri)
       cachedForDate.value = key
     } catch (err) {
       console.error('[ADZAN_FETCH_ERROR]', err)
@@ -46,5 +48,5 @@ export const useAdzanStore = defineStore('adzan', () => {
     }
   }
 
-  return { events, eventByKey, loading, error, fetchTodaySchedule }
+  return { events, eventByKey, hijriText, loading, error, fetchTodaySchedule }
 })

@@ -11,7 +11,7 @@ import AdzanFooter from '@/components/adzan/AdzanFooter.vue'
 import AdzanTakeoverOverlay from '@/components/adzan/AdzanTakeoverOverlay.vue'
 import { formatRupiah, formatJuta } from '@/utils/formatters'
 import { generateSparklineData } from '@/utils/calculator'
-import { formatCountdown } from '@/utils/adzanFormat'
+import { formatDateLongId } from '@/utils/adzanFormat'
 import { offlineSince, offlineDuration, timeAgo } from '@/utils/time'
 import PriceSparkline from '@/components/charts/PriceSparkline.vue'
 
@@ -30,8 +30,11 @@ const {
   nextEvent: adzanNextEvent,
   phase: adzanPhase,
   activeEvent: adzanActiveEvent,
+  countdownTarget: adzanCountdownTarget,
   countdownRemainingMs: adzanCountdownMs,
+  phaseTotalMs: adzanPhaseTotalMs,
   isTakeover: adzanIsTakeover,
+  hijriText: adzanHijriText,
 } = useAdzanState(now)
 
 const {
@@ -61,23 +64,8 @@ const lastSyncStr = computed(() => {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} WIB`
 })
 
-// ── Takeover: map fase state-machine -> label yang ditampilkan ──
-// (Imsak cuma pernah muncul di fase 'takeover-adzan', tidak pernah di
-// iqomah/sholat — sudah dijamin oleh adzanStateMachine.js, bukan di sini.)
-const takeoverSubLabel = computed(() => {
-  switch (adzanPhase.value) {
-    case 'takeover-adzan':
-      return adzanActiveEvent.value?.key === 'imsak' ? 'Menjelang Imsak' : 'Menjelang Adzan'
-    case 'takeover-iqomah':
-      return 'Menjelang Iqomah'
-    case 'takeover-sholat':
-      return 'Waktu Sholat'
-    default:
-      return ''
-  }
-})
-const takeoverPrayerName = computed(() => adzanActiveEvent.value?.label?.toUpperCase() ?? '')
-const takeoverCountdownText = computed(() => formatCountdown(adzanCountdownMs.value))
+// Label fase/countdown takeover dihitung di AdzanTakeoverOverlay.vue sendiri.
+const todayLongStr = computed(() => formatDateLongId(now.value))
 
 let refreshTimer = null
 async function refresh() {
@@ -310,18 +298,26 @@ onUnmounted(() => {
         :phase="adzanPhase === 'notification' ? 'notification' : 'idle'"
         :active-event="adzanActiveEvent"
         :countdown-remaining-ms="adzanCountdownMs"
+        :countdown-total-ms="adzanPhaseTotalMs"
+        :now="now"
       />
     </div>
 
     <!-- ── FULL TAKEOVER: adzan / iqomah / waktu sholat / imsak ── -->
-    <AdzanTakeoverOverlay
-      v-if="adzanIsTakeover"
-      :sub-label="takeoverSubLabel"
-      :prayer-name="takeoverPrayerName"
-      :show-countdown="adzanPhase !== 'takeover-sholat'"
-      :countdown-text="takeoverCountdownText"
-      :clock-text="clockStr"
-    />
+    <transition name="adzan-reveal">
+      <AdzanTakeoverOverlay
+        v-if="adzanIsTakeover && adzanActiveEvent"
+        :phase="adzanPhase"
+        :active-event="adzanActiveEvent"
+        :events="adzanEvents"
+        :countdown-remaining-ms="adzanCountdownMs"
+        :countdown-total-ms="adzanPhaseTotalMs"
+        :countdown-target="adzanCountdownTarget"
+        :clock-text="clockStr"
+        :date-text="todayLongStr"
+        :hijri-text="adzanHijriText"
+      />
+    </transition>
   </div>
   </div>
 </template>
@@ -476,7 +472,7 @@ onUnmounted(() => {
   flex: 0 0 60px;
   border-top: 1px solid var(--stb-border-soft);
   background: rgba(255, 255, 255, 0.015);
-  padding: 0 20px;
+  padding: 0 16px;
   display: flex;
   align-items: center;
 }

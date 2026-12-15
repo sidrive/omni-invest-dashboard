@@ -3,9 +3,9 @@ import { ref } from 'vue'
 
 // State untuk <cozy-weather-overlay> (web component vendored, lihat
 // src/vendor/cozy-weather-overlay/NOTICE.md). Dipusatkan di store supaya
-// WeatherOverlayHost.vue (yang render elemennya) dan WeatherTestPanel.vue
-// (tombol + panel kontrol manual untuk testing) tidak perlu saling kenal —
-// keduanya cukup baca/tulis store ini.
+// WeatherOverlayHost.vue (yang render elemennya) dan sumber data cuaca
+// nanti tidak perlu saling kenal — keduanya cukup baca/tulis store ini.
+// (Panel tes manual WeatherTestPanel.vue sudah dihapus.)
 export const useWeatherOverlayStore = defineStore('weatherOverlay', () => {
   // 'off' | 'wind' | 'rain' | 'storm'
   const mode = ref('off')
