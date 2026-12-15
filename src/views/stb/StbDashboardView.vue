@@ -9,6 +9,7 @@ import { useClock } from '@/composables/useSTBMode'
 import ZakanetMapCore from '@/components/monitor/ZakanetMapCore.vue'
 import AdzanFooter from '@/components/adzan/AdzanFooter.vue'
 import AdzanTakeoverOverlay from '@/components/adzan/AdzanTakeoverOverlay.vue'
+import WeatherCanvas from '@/components/weather/WeatherCanvas.vue'
 import { formatRupiah, formatJuta } from '@/utils/formatters'
 import { generateSparklineData } from '@/utils/calculator'
 import { formatDateLongId } from '@/utils/adzanFormat'
@@ -303,6 +304,10 @@ onUnmounted(() => {
       />
     </div>
 
+    <!-- ── Efek cuaca tipis di atas dashboard (layar adzan punya kanvas
+         cuaca penuhnya sendiri, jadi yang ini disembunyikan saat takeover) ── -->
+    <div v-if="!adzanIsTakeover" class="stb-weather"><WeatherCanvas mode="ambient" /></div>
+
     <!-- ── FULL TAKEOVER: adzan / iqomah / waktu sholat / imsak ── -->
     <transition name="adzan-reveal">
       <AdzanTakeoverOverlay
@@ -466,6 +471,9 @@ onUnmounted(() => {
 .stb-inactive-panel { max-height: 110px; }
 .stb-inactive-badge { color: var(--stb-text3); background: rgba(140, 150, 170, 0.14); }
 .stb-inactive-row { background: rgba(140, 150, 170, 0.05); border-color: rgba(140, 150, 170, 0.14); }
+
+/* Di atas peta Leaflet (z ~1000), di bawah layar adzan (z 9999). */
+.stb-weather { position: absolute; inset: 0; z-index: 1500; pointer-events: none; }
 
 /* ── Footer (60px, sesuai desain) ── */
 .stb-footer {

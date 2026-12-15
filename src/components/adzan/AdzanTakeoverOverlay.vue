@@ -2,6 +2,9 @@
 import { computed } from 'vue'
 import AdzanSky from './AdzanSky.vue'
 import AdzanRing from './AdzanRing.vue'
+import WeatherCanvas from '@/components/weather/WeatherCanvas.vue'
+import WeatherGlyph from '@/components/weather/WeatherGlyph.vue'
+import { useWeatherOverlayStore } from '@/stores/weatherOverlay'
 import './adzanGlass.css'
 import { ADZAN_GLASS, ADZAN_SKY_THEMES } from '@/config/adzanTheme'
 import { formatCountdown, formatClock } from '@/utils/adzanFormat'
@@ -20,6 +23,8 @@ const props = defineProps({
   dateText: { type: String, default: '' },
   hijriText: { type: String, default: null },
 })
+
+const weather = computed(() => useWeatherOverlayStore().current)
 
 const key = computed(() => props.activeEvent?.key ?? 'isya')
 const isImsak = computed(() => key.value === 'imsak')
@@ -49,12 +54,19 @@ const caption = computed(() => {
 <template>
   <div :class="['ov-root', { 'adzan-glass-on': ADZAN_GLASS }]" :style="{ '--adzan-accent': accent }">
     <AdzanSky :event-key="key" :lit-boost="isSholat" />
+    <WeatherCanvas mode="full" />
 
     <div class="ov-top">
       <div class="ov-pill adzan-glass">
         <b>{{ dateText }}</b><template v-if="hijriText"> · {{ hijriText }}</template>
       </div>
-      <div class="ov-pill ov-clock adzan-glass mono">{{ clockText }}</div>
+      <div class="ov-pill ov-right adzan-glass">
+        <template v-if="weather">
+          <span class="ov-wx"><WeatherGlyph :condition="weather.key" :is-day="weather.isDay" /><b class="mono">{{ weather.temp }}°</b>{{ weather.label }}</span>
+          <i class="ov-sep"></i>
+        </template>
+        <span class="ov-clock mono">{{ clockText }}</span>
+      </div>
     </div>
 
     <div class="ov-core">
@@ -135,7 +147,11 @@ const caption = computed(() => {
 }
 .ov-pill { padding: 6px 14px; border-radius: 999px; font-size: 14px; color: rgba(255, 255, 255, 0.9); }
 .ov-pill b { font-weight: 700; color: #fff; }
+.ov-right { display: flex; align-items: center; gap: 10px; }
 .ov-clock { font-size: 15px; font-weight: 700; color: #fff; }
+.ov-wx { display: flex; align-items: center; gap: 6px; }
+.ov-wx b { font-weight: 700; color: #fff; }
+.ov-sep { width: 1px; height: 16px; background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.45), transparent); }
 
 .ov-core {
   position: absolute;

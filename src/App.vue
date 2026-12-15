@@ -1,11 +1,12 @@
 <script setup>
-import { provide } from 'vue'
+import { provide, onMounted, onUnmounted } from 'vue'
 import { RouterView } from 'vue-router'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import AppBottomNav from '@/components/layout/AppBottomNav.vue'
 import ToastNotif from '@/components/ui/ToastNotif.vue'
 import StbDashboardView from '@/views/stb/StbDashboardView.vue'
-import WeatherOverlayHost from '@/components/weather/WeatherOverlayHost.vue'
+import WeatherCanvas from '@/components/weather/WeatherCanvas.vue'
+import { useWeatherOverlayStore } from '@/stores/weatherOverlay'
 import { useToast } from '@/composables/useToast'
 import { useSTBMode } from '@/composables/useSTBMode'
 
@@ -17,6 +18,13 @@ provide('showToast', showToast)
 // tampilan 2-panel statis — tidak lewat router, murni deteksi viewport
 // on-mount/on-resize sesuai design handoff.
 const { isSTB } = useSTBMode()
+
+// Cuaca (Open-Meteo) di-poll sekali di sini untuk kedua mode. Di STB,
+// kanvas efeknya dipasang di StbDashboardView (supaya bisa disembunyikan
+// saat layar adzan, yang punya kanvas cuacanya sendiri).
+const weatherStore = useWeatherOverlayStore()
+onMounted(() => weatherStore.startPolling())
+onUnmounted(() => weatherStore.stopPolling())
 </script>
 
 <template>
@@ -30,11 +38,8 @@ const { isSTB } = useSTBMode()
     <ToastNotif />
   </div>
 
-  <!-- Overlay cuaca (web component vendored) — di luar percabangan
-       STB/normal di atas supaya tampil di kedua mode. Mode default 'off'
-       (stores/weatherOverlay.js); tombol testing manualnya sudah dilepas,
-       nanti diganti data cuaca asli. Lihat src/vendor/cozy-weather-overlay/NOTICE.md. -->
-  <WeatherOverlayHost />
+  <!-- Efek cuaca tipis untuk layout normal (non-STB) -->
+  <div v-if="!isSTB" class="app-weather"><WeatherCanvas mode="ambient" /></div>
 </template>
 
 <style>
@@ -117,6 +122,9 @@ body::before {
   pointer-events: none;
   z-index: 0;
 }
+
+/* Efek cuaca di atas semua UI, tidak menangkap klik */
+.app-weather { position: fixed; inset: 0; z-index: 1500; pointer-events: none; }
 
 /* ── Layout ── */
 .app-layout {

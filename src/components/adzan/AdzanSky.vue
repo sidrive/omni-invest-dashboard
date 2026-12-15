@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { ADZAN_SKY_THEMES } from '@/config/adzanTheme'
+import { useWeatherOverlayStore } from '@/stores/weatherOverlay'
 
 // Latar layar penuh adzan: langit per waktu (crossfade antar waktu lewat
 // opacity saja), bintang, matahari/bulan, dan siluet masjid 3 lapis.
@@ -12,6 +13,13 @@ const props = defineProps({
 })
 
 const keys = Object.keys(ADZAN_SKY_THEMES)
+
+// Langit ikut cuaca asli: makin mendung makin kelabu, badai makin gelap;
+// matahari/bulan & bintang meredup di balik awan. Transisi lewat CSS opacity.
+const wx = useWeatherOverlayStore()
+const overcast = computed(() => Math.min(0.85, Math.max(0, (wx.fx.cloud - 0.4) * 1.4)))
+const stormy = computed(() => wx.fx.storm * 0.9)
+const clearness = computed(() => 1 - Math.max(overcast.value, stormy.value))
 const theme = computed(() => ADZAN_SKY_THEMES[props.eventKey] ?? ADZAN_SKY_THEMES.isya)
 const litOpacity = computed(() =>
   props.litBoost ? Math.max(0.6, theme.value.lit) : theme.value.lit * 0.6,
@@ -44,12 +52,15 @@ const skylinePath = (() => {
       :style="{ background: `linear-gradient(180deg, ${ADZAN_SKY_THEMES[k].top}, ${ADZAN_SKY_THEMES[k].bottom})` }"
     ></div>
 
-    <div class="sky-stars" :style="{ opacity: theme.stars }"></div>
-    <div class="sky-stars sky-stars--b" :style="{ '--stars': theme.stars }"></div>
+    <div class="sky-layer sky-layer--overcast" :style="{ opacity: overcast }"></div>
+    <div class="sky-layer sky-layer--storm" :style="{ opacity: stormy }"></div>
+
+    <div class="sky-stars" :style="{ opacity: theme.stars * clearness }"></div>
+    <div class="sky-stars sky-stars--b" :style="{ '--stars': theme.stars * clearness }"></div>
 
     <div
       :class="['sky-orb', `sky-orb--${theme.orb}`]"
-      :style="{ left: `${theme.x}%`, top: `${theme.y}%` }"
+      :style="{ left: `${theme.x}%`, top: `${theme.y}%`, opacity: 0.15 + clearness * 0.85 }"
     ></div>
 
     <svg class="sky-mosque" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice">
@@ -90,6 +101,8 @@ const skylinePath = (() => {
 
 .sky-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
 .sky-layer--on { opacity: 1; }
+.sky-layer--overcast { background: linear-gradient(180deg, #4a5462, #96a0ac); transition: opacity 2.5s ease; }
+.sky-layer--storm { background: linear-gradient(180deg, #161b26, #38404e); transition: opacity 2.5s ease; }
 
 .sky-stars {
   position: absolute;
@@ -114,7 +127,7 @@ const skylinePath = (() => {
   height: 72px;
   margin: -36px 0 0 -36px;
   border-radius: 50%;
-  transition: left 1.2s ease, top 1.2s ease, background 1.2s ease, box-shadow 1.2s ease;
+  transition: left 1.2s ease, top 1.2s ease, background 1.2s ease, box-shadow 1.2s ease, opacity 2.5s ease;
 }
 .sky-orb--sun {
   background: radial-gradient(circle at 40% 40%, #fffbe6, #ffd36b 70%);

@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import AdzanTimeline from './AdzanTimeline.vue'
+import WeatherGlyph from '@/components/weather/WeatherGlyph.vue'
+import { useWeatherOverlayStore } from '@/stores/weatherOverlay'
 import './adzanGlass.css'
 import { ADZAN_GLASS } from '@/config/adzanTheme'
 import { formatCountdown, formatClock } from '@/utils/adzanFormat'
@@ -18,6 +20,9 @@ const props = defineProps({
   countdownTotalMs: { type: Number, default: null },
   now: { type: Date, required: true },
 })
+
+// Cuaca saat ini digabung ke pil jadwal (satu kapsul, dipisah garis tipis).
+const weather = computed(() => useWeatherOverlayStore().current)
 
 // "2j 10m lagi" / "35 menit lagi" — sampai waktu shalat berikutnya.
 const nextIn = computed(() => {
@@ -46,12 +51,22 @@ const notifPct = computed(() => {
         </div>
         <div class="af-bar"><i :style="{ width: `${notifPct}%` }"></i></div>
         <div class="af-countdown mono">{{ formatCountdown(countdownRemainingMs) }}</div>
+        <template v-if="weather">
+          <i class="af-sep af-sep--gold"></i>
+          <span class="af-wx af-wx--gold"><WeatherGlyph :condition="weather.key" :is-day="weather.isDay" /><b class="mono">{{ weather.temp }}°</b></span>
+        </template>
       </div>
       <div v-else key="idle" class="af-layer af-idle">
         <AdzanTimeline :events="events" :next-event="nextEvent" :now="now" />
-        <div v-if="nextEvent" class="af-pill adzan-glass">
-          <span>{{ nextEvent.label }} <span class="mono">{{ formatClock(nextEvent.time) }}</span></span>
-          <b>{{ nextIn }}</b>
+        <div v-if="nextEvent || weather" class="af-pill adzan-glass">
+          <template v-if="weather">
+            <span class="af-wx"><WeatherGlyph :condition="weather.key" :is-day="weather.isDay" /><b class="mono">{{ weather.temp }}°</b><span class="af-wx-label">{{ weather.label }}</span></span>
+            <i v-if="nextEvent" class="af-sep"></i>
+          </template>
+          <template v-if="nextEvent">
+            <span>{{ nextEvent.label }} <span class="mono">{{ formatClock(nextEvent.time) }}</span></span>
+            <b>{{ nextIn }}</b>
+          </template>
         </div>
       </div>
     </transition>
@@ -83,7 +98,16 @@ const notifPct = computed(() => {
   color: #e6edf3;
   border-color: rgba(52, 211, 153, 0.28);
 }
-.af-pill b { color: #34d399; font-weight: 600; }
+.af-pill > b { color: #34d399; font-weight: 600; }
+
+/* Segmen cuaca di dalam pil yang sama — dipisah garis tipis vertikal */
+.af-wx { display: flex; align-items: center; gap: 6px; color: #cfe3ff; }
+.af-wx b { font-weight: 700; color: #fff; }
+.af-wx-label { color: #9fb0b8; }
+.af-wx--gold { color: #f0d184; }
+.af-wx--gold b { color: #f4e3b0; font-size: 15px; }
+.af-sep { flex: none; width: 1px; height: 16px; background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.35), transparent); }
+.af-sep--gold { height: 22px; background: linear-gradient(180deg, transparent, rgba(240, 209, 132, 0.5), transparent); }
 
 .af-notif {
   inset: 8px 0;

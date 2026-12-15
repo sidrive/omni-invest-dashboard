@@ -1,31 +1,52 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { getCurrentWeather } from '@/api/weather'
+import { ADZAN_LOCATION } from '@/config/adzan'
+import { WEATHER_REFRESH_MS, WEATHER_CALM, conditionFromCurrent } from '@/config/weather'
 
-// State untuk <cozy-weather-overlay> (web component vendored, lihat
-// src/vendor/cozy-weather-overlay/NOTICE.md). Dipusatkan di store supaya
-// WeatherOverlayHost.vue (yang render elemennya) dan sumber data cuaca
-// nanti tidak perlu saling kenal — keduanya cukup baca/tulis store ini.
-// (Panel tes manual WeatherTestPanel.vue sudah dihapus.)
+// Cuaca saat ini (Open-Meteo) + target efek overlay. Dibaca oleh
+// WeatherCanvas.vue (efek), pil cuaca di AdzanFooter/AdzanTakeoverOverlay,
+// dan AdzanSky.vue (langit ikut mendung). Polling dimulai sekali di App.vue.
 export const useWeatherOverlayStore = defineStore('weatherOverlay', () => {
-  // 'off' | 'wind' | 'rain' | 'storm'
-  const mode = ref('off')
-  // 0..1 — kekuatan efek (opacity layer cuaca)
-  const intensity = ref(0.7)
-  // 'full' | 'light' | 'off' — full = + rumah & pohon, light = cuma latar,
-  // off = efek cuaca saja tanpa latar/scenery. 'light' dipilih sebagai
-  // default karena app ini padat (dashboard/tabel), sesuai rekomendasi
-  // README paket untuk menghindari scenery menutupi konten.
-  const scenery = ref('light')
+  // { temp, label, key, isDay } — null sampai fetch pertama berhasil
+  const current = ref(null)
+  // Target 0..1: rain, wind, cloud, fog, storm (lihat config/weather.js)
+  const fx = ref({ ...WEATHER_CALM })
+  const error = ref(null)
+  let timer = null
 
-  function setMode(next) {
-    mode.value = next
-  }
-  function setIntensity(next) {
-    intensity.value = next
-  }
-  function setScenery(next) {
-    scenery.value = next
+  async function fetchNow() {
+    try {
+      const res = await getCurrentWeather(ADZAN_LOCATION.latitude, ADZAN_LOCATION.longitude)
+      const cur = res.data?.current
+      if (!cur) throw new Error('Respons cuaca tidak lengkap')
+      const cond = conditionFromCurrent(cur)
+      current.value = {
+        temp: Math.round(Number(cur.temperature_2m)),
+        label: cond.label,
+        key: cond.key,
+        isDay: cur.is_day !== 0,
+      }
+      fx.value = cond.fx
+      error.value = null
+    } catch (err) {
+      // Data lama tetap dipakai — overlay tidak ikut hilang hanya karena
+      // satu kali gagal fetch.
+      console.error('[WEATHER_FETCH_ERROR]', err)
+      error.value = 'Gagal memuat cuaca'
+    }
   }
 
-  return { mode, intensity, scenery, setMode, setIntensity, setScenery }
+  function startPolling() {
+    if (timer) return
+    fetchNow()
+    timer = setInterval(fetchNow, WEATHER_REFRESH_MS)
+  }
+
+  function stopPolling() {
+    clearInterval(timer)
+    timer = null
+  }
+
+  return { current, fx, error, fetchNow, startPolling, stopPolling }
 })

@@ -12,16 +12,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
-      vue({
-        template: {
-          compilerOptions: {
-            // Web Component pihak ketiga (vendored di
-            // src/vendor/cozy-weather-overlay) — jangan coba resolve
-            // <cozy-weather-overlay> sebagai komponen Vue.
-            isCustomElement: (tag) => tag === 'cozy-weather-overlay',
-          },
-        },
-      }),
+      vue(),
     ],
     resolve: {
       alias: {
