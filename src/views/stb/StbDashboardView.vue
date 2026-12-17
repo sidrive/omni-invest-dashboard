@@ -476,6 +476,12 @@ onUnmounted(() => {
 .stb-weather { position: absolute; inset: 0; z-index: 1500; pointer-events: none; }
 
 /* ── Footer (60px, sesuai desain) ── */
+/* Full HD (1920x1080): footer diperbesar 1.5x supaya terbaca dari jauh.
+   Cuma footer & layar adzan yang di-zoom; panel dashboard (ada peta Leaflet,
+   yang pernah salah hitung ukuran di bawah scale) dibiarkan 1:1. */
+@media (min-width: 1600px) {
+  .stb-footer { zoom: 1.5; }
+}
 .stb-footer {
   flex: 0 0 60px;
   border-top: 1px solid var(--stb-border-soft);

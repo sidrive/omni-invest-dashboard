@@ -261,6 +261,15 @@ const caption = computed(() => {
   .ov-swap-leave-active { transition: none; }
 }
 
+/* Layar Full HD (1920x1080): ukuran elemen didesain untuk ~1024x768, jadi
+   diperbesar 1.5x. Hanya blok UI yang di-zoom — langit & kanvas cuaca
+   (ukurannya dibaca dari getBoundingClientRect) sengaja tidak disentuh. */
+@media (min-width: 1600px) {
+  .ov-top,
+  .ov-core,
+  .ov-dock { zoom: 1.5; }
+}
+
 @media (max-width: 700px) {
   .ov-name { font-size: 44px; }
   .ov-dock-item { min-width: 0; padding: 4px 8px; }

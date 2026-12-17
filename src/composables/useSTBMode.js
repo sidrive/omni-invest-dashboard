@@ -18,7 +18,10 @@ export function useSTBMode() {
     const h = window.innerHeight
     const isDesktopTestRange = w >= 960 && w <= 1088 && h >= 704 && h <= 832
     const isRealStbRange = w >= 1150 && w <= 1260 && h >= 860 && h <= 950
-    isSTB.value = isDesktopTestRange || isRealStbRange
+    // 1920x1080 (Full HD): layar kiosk/TV 16:9. Rentang dilonggarkan di tinggi
+    // karena browser fullscreen/kiosk kadang melaporkan sedikit kurang dari 1080.
+    const isFullHdRange = w >= 1880 && w <= 1930 && h >= 940 && h <= 1090
+    isSTB.value = isDesktopTestRange || isRealStbRange || isFullHdRange
   }
 
   onMounted(() => {
