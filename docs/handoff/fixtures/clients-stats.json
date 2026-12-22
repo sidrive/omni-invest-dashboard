@@ -1,0 +1,40 @@
+{
+  "success": true,
+  "data": {
+    "window_hours": 24,
+    "generated_at": "2026-12-22T09:30:00+07:00",
+    "uptime_pct": 99.1,
+    "incidents_total": 7,
+    "incidents_by_hour": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "longest_offline": {
+      "client_id": "sample-017",
+      "name": "Client 017",
+      "minutes": 72
+    }
+  }
+}

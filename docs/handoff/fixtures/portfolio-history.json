@@ -1,0 +1,755 @@
+{
+  "status": "ok",
+  "data": [
+    {
+      "date": "2026-11-23",
+      "total_nilai": 1202160000,
+      "total_modal": 1196000000,
+      "total_pl": 6160000,
+      "total_pl_pct": 0.52,
+      "per_kelas": {
+        "emas": {
+          "nilai": 504907200,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 336604800,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 240432000,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 120216000,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "total_nilai": 1206260020,
+      "total_modal": 1196000000,
+      "total_pl": 10260020,
+      "total_pl_pct": 0.86,
+      "per_kelas": {
+        "emas": {
+          "nilai": 506629208,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 337752806,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 241252004,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 120626002,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "total_nilai": 1211403059,
+      "total_modal": 1196000000,
+      "total_pl": 15403059,
+      "total_pl_pct": 1.29,
+      "per_kelas": {
+        "emas": {
+          "nilai": 508789285,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 339192857,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 242280612,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 121140306,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "total_nilai": 1216197821,
+      "total_modal": 1196000000,
+      "total_pl": 20197821,
+      "total_pl_pct": 1.69,
+      "per_kelas": {
+        "emas": {
+          "nilai": 510803085,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 340535390,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 243239564,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 121619782,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "total_nilai": 1219405507,
+      "total_modal": 1196000000,
+      "total_pl": 23405507,
+      "total_pl_pct": 1.96,
+      "per_kelas": {
+        "emas": {
+          "nilai": 512150313,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 341433542,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 243881101,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 121940551,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-11-28",
+      "total_nilai": 1220531069,
+      "total_modal": 1196000000,
+      "total_pl": 24531069,
+      "total_pl_pct": 2.05,
+      "per_kelas": {
+        "emas": {
+          "nilai": 512623049,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 341748699,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 244106214,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 122053107,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-11-29",
+      "total_nilai": 1220068562,
+      "total_modal": 1196000000,
+      "total_pl": 24068562,
+      "total_pl_pct": 2.01,
+      "per_kelas": {
+        "emas": {
+          "nilai": 512428796,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 341619197,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 244013712,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 122006856,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-11-30",
+      "total_nilai": 1219268036,
+      "total_modal": 1196000000,
+      "total_pl": 23268036,
+      "total_pl_pct": 1.95,
+      "per_kelas": {
+        "emas": {
+          "nilai": 512092575,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 341395050,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 243853607,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 121926804,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-01",
+      "total_nilai": 1219538511,
+      "total_modal": 1196000000,
+      "total_pl": 23538511,
+      "total_pl_pct": 1.97,
+      "per_kelas": {
+        "emas": {
+          "nilai": 512206175,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 341470783,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 243907702,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 121953851,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "total_nilai": 1221784943,
+      "total_modal": 1196000000,
+      "total_pl": 25784943,
+      "total_pl_pct": 2.16,
+      "per_kelas": {
+        "emas": {
+          "nilai": 513149676,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 342099784,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 244356989,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 122178494,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "total_nilai": 1225990897,
+      "total_modal": 1196000000,
+      "total_pl": 29990897,
+      "total_pl_pct": 2.51,
+      "per_kelas": {
+        "emas": {
+          "nilai": 514916177,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 343277451,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 245198179,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 122599090,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "total_nilai": 1231226394,
+      "total_modal": 1196000000,
+      "total_pl": 35226394,
+      "total_pl_pct": 2.95,
+      "per_kelas": {
+        "emas": {
+          "nilai": 517115085,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 344743390,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 246245279,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 123122639,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "total_nilai": 1236073113,
+      "total_modal": 1196000000,
+      "total_pl": 40073113,
+      "total_pl_pct": 3.35,
+      "per_kelas": {
+        "emas": {
+          "nilai": 519150707,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 346100472,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 247214623,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 123607311,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "total_nilai": 1239284117,
+      "total_modal": 1196000000,
+      "total_pl": 43284117,
+      "total_pl_pct": 3.62,
+      "per_kelas": {
+        "emas": {
+          "nilai": 520499329,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 346999553,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 247856823,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 123928412,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "total_nilai": 1240379399,
+      "total_modal": 1196000000,
+      "total_pl": 44379399,
+      "total_pl_pct": 3.71,
+      "per_kelas": {
+        "emas": {
+          "nilai": 520959348,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 347306232,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 248075880,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 124037940,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "total_nilai": 1239884190,
+      "total_modal": 1196000000,
+      "total_pl": 43884190,
+      "total_pl_pct": 3.67,
+      "per_kelas": {
+        "emas": {
+          "nilai": 520751360,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 347167573,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 247976838,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 123988419,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "total_nilai": 1239080815,
+      "total_modal": 1196000000,
+      "total_pl": 43080815,
+      "total_pl_pct": 3.6,
+      "per_kelas": {
+        "emas": {
+          "nilai": 520413942,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 346942628,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 247816163,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 123908081,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "total_nilai": 1239396355,
+      "total_modal": 1196000000,
+      "total_pl": 43396355,
+      "total_pl_pct": 3.63,
+      "per_kelas": {
+        "emas": {
+          "nilai": 520546469,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 347030980,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 247879271,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 123939636,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-11",
+      "total_nilai": 1241731450,
+      "total_modal": 1196000000,
+      "total_pl": 45731450,
+      "total_pl_pct": 3.82,
+      "per_kelas": {
+        "emas": {
+          "nilai": 521527209,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 347684806,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 248346290,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 124173145,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-12",
+      "total_nilai": 1246045131,
+      "total_modal": 1196000000,
+      "total_pl": 50045131,
+      "total_pl_pct": 4.18,
+      "per_kelas": {
+        "emas": {
+          "nilai": 523338955,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 348892637,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 249209026,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 124604513,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "total_nilai": 1251373866,
+      "total_modal": 1196000000,
+      "total_pl": 55373866,
+      "total_pl_pct": 4.63,
+      "per_kelas": {
+        "emas": {
+          "nilai": 525577024,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 350384682,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 250274773,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 125137387,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "total_nilai": 1258774950,
+      "total_modal": 1196000000,
+      "total_pl": 62774950,
+      "total_pl_pct": 5.25,
+      "per_kelas": {
+        "emas": {
+          "nilai": 528685479,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 352456986,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 251754990,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 125877495,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "total_nilai": 1264512189,
+      "total_modal": 1196000000,
+      "total_pl": 68512189,
+      "total_pl_pct": 5.73,
+      "per_kelas": {
+        "emas": {
+          "nilai": 531095120,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 354063413,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 252902438,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 126451219,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-16",
+      "total_nilai": 1268109501,
+      "total_modal": 1196000000,
+      "total_pl": 72109501,
+      "total_pl_pct": 6.03,
+      "per_kelas": {
+        "emas": {
+          "nilai": 532605990,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 355070660,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 253621900,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 126810950,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-17",
+      "total_nilai": 1270114486,
+      "total_modal": 1196000000,
+      "total_pl": 74114486,
+      "total_pl_pct": 6.2,
+      "per_kelas": {
+        "emas": {
+          "nilai": 533448084,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 355632056,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 254022897,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 127011449,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "total_nilai": 1271843030,
+      "total_modal": 1196000000,
+      "total_pl": 75843030,
+      "total_pl_pct": 6.34,
+      "per_kelas": {
+        "emas": {
+          "nilai": 534174072,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 356116048,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 254368606,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 127184303,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "total_nilai": 1274752902,
+      "total_modal": 1196000000,
+      "total_pl": 78752902,
+      "total_pl_pct": 6.58,
+      "per_kelas": {
+        "emas": {
+          "nilai": 535396219,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 356930813,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 254950580,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 127475290,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "total_nilai": 1279757654,
+      "total_modal": 1196000000,
+      "total_pl": 83757654,
+      "total_pl_pct": 7.0,
+      "per_kelas": {
+        "emas": {
+          "nilai": 537498215,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 358332143,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 255951531,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 127975765,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "total_nilai": 1286802604,
+      "total_modal": 1196000000,
+      "total_pl": 90802604,
+      "total_pl_pct": 7.59,
+      "per_kelas": {
+        "emas": {
+          "nilai": 540457094,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 360304729,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 257360521,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 128680260,
+          "pl_pct": 1.2
+        }
+      }
+    },
+    {
+      "date": "2026-12-22",
+      "total_nilai": 1294886190,
+      "total_modal": 1196000000,
+      "total_pl": 98886190,
+      "total_pl_pct": 8.27,
+      "per_kelas": {
+        "emas": {
+          "nilai": 543852200,
+          "pl_pct": 12.4
+        },
+        "saham": {
+          "nilai": 362568133,
+          "pl_pct": -2.1
+        },
+        "reksa": {
+          "nilai": 258977238,
+          "pl_pct": 4.8
+        },
+        "valas": {
+          "nilai": 129488619,
+          "pl_pct": 1.2
+        }
+      }
+    }
+  ]
+}
