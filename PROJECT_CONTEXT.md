@@ -338,6 +338,7 @@ Base URL: `import.meta.env.VITE_API_BASE_URL`
 | GET    | `/api/transactions`    | Riwayat transaksi                                                     |
 | POST   | `/api/transactions`    | Tambah transaksi + update avg cost portfolio + auto-trigger pipeline  |
 | POST   | `/api/run`             | Trigger pipeline manual                                               |
+| GET    | `/api/portfolio-history` | Snapshot harian nilai portofolio (`?days=30`, default 30, maks 365; urut tanggal naik; data: `docs/handoff/kiosk-data-api.md` §3) |
 | GET    | `/api/gold-history`    | Historis harga emas harian                                            |
 | GET    | `/api/watchlist`       | Daftar saham & reksa dipantau                                         |
 | POST   | `/api/watchlist`       | Update watchlist                                                      |
