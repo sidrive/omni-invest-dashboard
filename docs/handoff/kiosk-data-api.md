@@ -155,6 +155,24 @@ untuk uptime, ISO 8601 (`+07:00`) untuk waktu. Frontend yang memformat.
 }
 ```
 
+### 1.4a Yang dipakai UI (panel ringkas)
+
+Panel Proxmox di kiosk sengaja sederhana. UI hanya membaca:
+
+| Tampilan | Field |
+|----------|-------|
+| Jumlah node online | `cluster.nodes_online` / `cluster.nodes_total` |
+| Cincin CPU | rata-rata `nodes[].cpu` berbobot `cpu_count` (node online saja) |
+| Cincin RAM | Σ `nodes[].mem_used` / Σ `nodes[].mem_total` |
+| VM & LXC berjalan | `guests.running` / `guests.total`, nama dari `guests.stopped` |
+| Backup semalam | `backup.ok` / (`backup.ok` + `backup.failed`), `backup.last_started_at` |
+| Storage | `storage[]` (`id`, `usage`, `level`) |
+| Perlu perhatian | dirakit frontend dari: node `status != online`, storage `level` warn/crit, `backup.failed_guests`, `disks.issues`, ZFS `health != ONLINE`, `stale: true` |
+
+Karena itu **prioritaskan** field di tabel ini. `nodes[].net_in_bps/net_out_bps`,
+`nodes[].loadavg` dan `guests.top` **opsional** — boleh dikirim `null`/`[]`
+di versi pertama (lewati panggilan `rrddata` bila belum dibuat).
+
 ### 1.5 Cache, error, keamanan
 
 - Cache di memori `PVE_CACHE_TTL_MS`; request bersamaan memakai **satu
