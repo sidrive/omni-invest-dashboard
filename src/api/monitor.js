@@ -11,5 +11,7 @@ const monitorApi = axios.create({
 export const getClients = () => monitorApi.get('/clients')
 export const getClusters = () => monitorApi.get('/clusters')
 export const syncClients = () => monitorApi.post('/sync/clients')
+// Uptime & insiden per jam — kontrak docs/handoff/kiosk-data-api.md §2
+export const getClientStats = (hours = 24) => monitorApi.get('/clients/stats', { params: { hours } })
 
 export default monitorApi

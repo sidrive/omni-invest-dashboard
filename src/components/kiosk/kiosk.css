@@ -1,0 +1,75 @@
+/* Gaya bersama panel kiosk 1080p (KioskWideView + components/kiosk/*).
+   Sengaja tidak scoped; semua kelas berawalan .kk- supaya tidak bentrok.
+   Ukuran untuk layar 1920x1080 dibaca dari 2–3 m: teks minimum 16px. */
+.kk-root {
+  --kk-bg: #0a0c10;
+  --kk-card: #111a20;
+  --kk-row: #0f171d;
+  --kk-bd: rgba(255, 255, 255, 0.07);
+  --kk-tx: #e6edf3;
+  --kk-t2: #9fb0b8;
+  --kk-t3: #6b7b84;
+  --kk-green: #34d399;
+  --kk-red: #f87171;
+  --kk-amber: #fbbf24;
+  --kk-blue: #60a5fa;
+}
+.kk-root .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.kk-root .up { color: var(--kk-green); }
+.kk-root .dn { color: var(--kk-red); }
+.kk-root .wa { color: var(--kk-amber); }
+.kk-root .muted { color: var(--kk-t3); }
+
+.kk-col { display: flex; flex-direction: column; gap: 17px; min-height: 0; min-width: 0; overflow: hidden; }
+.kk-pn {
+  background: var(--kk-card);
+  border: 1px solid var(--kk-bd);
+  border-radius: 13px;
+  padding: 19px 21px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.kk-pn > * { flex-shrink: 0; }
+.kk-pn--grow { flex: 1; }
+
+.kk-ph { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; }
+.kk-ph h3 { margin: 0; font-size: 22px; font-weight: 700; color: var(--kk-tx); white-space: nowrap; }
+.kk-ph .kk-chip { margin-left: auto; }
+.kk-sub { font-size: 16px; color: var(--kk-t3); }
+
+.kk-chip {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 3px 12px;
+  border-radius: 99px;
+  white-space: nowrap;
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--kk-green);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+.kk-chip--amber { background: rgba(251, 191, 36, 0.12); color: var(--kk-amber); border-color: rgba(251, 191, 36, 0.35); }
+.kk-chip--red { background: rgba(248, 113, 113, 0.1); color: var(--kk-red); border-color: rgba(248, 113, 113, 0.4); }
+.kk-chip--muted { background: rgba(159, 176, 184, 0.08); color: var(--kk-t2); border-color: rgba(159, 176, 184, 0.25); }
+
+.kk-label { font-size: 16px; color: var(--kk-t3); font-weight: 600; }
+
+.kk-row { display: flex; align-items: center; gap: 13px; padding: 9px 0; border-bottom: 1px solid var(--kk-bd); font-size: 18px; color: var(--kk-tx); }
+.kk-row:last-child { border-bottom: 0; }
+.kk-row .kk-grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.kk-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--kk-green); flex: none; }
+.kk-dot--off { background: var(--kk-red); box-shadow: 0 0 9px var(--kk-red); }
+.kk-dot--idle { background: var(--kk-t3); }
+
+.kk-bar { flex: 1; height: 9px; border-radius: 9px; background: #1d2830; overflow: hidden; }
+.kk-bar i { display: block; height: 100%; border-radius: 9px; background: var(--kk-green); transition: width 0.8s ease; }
+.kk-bar i.warn { background: var(--kk-amber); }
+.kk-bar i.crit { background: var(--kk-red); }
+
+.kk-tile { background: var(--kk-row); border: 1px solid var(--kk-bd); border-radius: 11px; padding: 13px 17px; min-width: 0; }
+.kk-tile b { display: block; font-size: 40px; font-weight: 700; line-height: 1.1; color: var(--kk-tx); }
+.kk-tile .kk-of { font-size: 25px; color: var(--kk-t3); font-weight: 500; }
+
+.kk-empty { display: flex; flex: 1; align-items: center; justify-content: center; text-align: center; font-size: 18px; color: var(--kk-t3); padding: 16px; }

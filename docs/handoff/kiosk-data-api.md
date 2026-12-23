@@ -4,7 +4,9 @@ Dokumen ini untuk sesi/developer yang mengerjakan **backend**. Setelah semua
 endpoint di sini tersedia, sesi frontend tinggal mengimplementasikan UI kiosk
 tiga panel (mockup: artifact "Kiosk tiga panel 1080p").
 
-- Status: **belum dikerjakan** (dibuat 2026-12-22)
+- Status: **selesai** — backend Zakanet (`/api/proxmox/summary`, `/api/clients/stats`)
+  dan backend Flask (`/api/portfolio-history`) sudah tersedia; UI di
+  `src/views/kiosk/KioskWideView.vue` (dibuat 2026-12-22, diperbarui 2026-12-23)
 - Frontend konsumen: repo ini (`sidrive/omni-invest-dashboard`), layout baru
   hanya untuk layar ≥1600px. **STB 1024×768 tetap dua panel** (tidak berubah).
 - Contoh respons (fixture) untuk dev UI: `docs/handoff/fixtures/*.json`.
@@ -165,7 +167,7 @@ Panel Proxmox di kiosk sengaja sederhana. UI hanya membaca:
 | Cincin CPU | rata-rata `nodes[].cpu` berbobot `cpu_count` (node online saja) |
 | Cincin RAM | Σ `nodes[].mem_used` / Σ `nodes[].mem_total` |
 | VM & LXC berjalan | `guests.running` / `guests.total`, nama dari `guests.stopped` |
-| Backup semalam | `backup.ok` / (`backup.ok` + `backup.failed`), `backup.last_started_at` |
+| Backup semalam | `backup.ok` / (`backup.ok` + `backup.failed`) — dihitung **per task vzdump** (satu job bisa mencakup banyak guest), UI menulis "job sukses"; `backup.last_started_at` |
 | Storage | `storage[]` (`id`, `usage`, `level`) |
 | Perlu perhatian | dirakit frontend dari: node `status != online`, storage `level` warn/crit, `backup.failed_guests`, `disks.issues`, ZFS `health != ONLINE`, `stale: true` |
 
@@ -294,9 +296,8 @@ snapshot **tidak** diisi buatan. Contoh:
 | Statistik client | `src/api/monitor.js` → `getClientStats(hours)` | `src/stores/monitor.js` (tambah state `stats`) | 60 detik |
 | Histori portofolio | `src/api/index.js` → `getPortfolioHistory(days)` | `src/stores/report.js` atau store baru | 10 menit |
 
-- Selama backend belum siap, store membaca fixture di `docs/handoff/fixtures`
-  hanya di mode dev (mis. flag `VITE_KIOSK_FIXTURES=1`), **tidak** ikut build
-  produksi.
+- Fixture di `docs/handoff/fixtures` dipakai sebagai mock respons saat uji
+  visual (Playwright `page.route`), tidak dibaca aplikasi dan tidak ikut build.
 - Tiap panel harus punya state kosong/error sendiri: Proxmox `503` → panel
   menampilkan "Proxmox tidak terjangkau" tanpa mengganggu dua panel lain;
   `stale: true` → label "data X menit lalu".

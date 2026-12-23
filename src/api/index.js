@@ -49,6 +49,8 @@ export const savePortfolio = (data) => api.post('/portfolio', data)
 // --- Market ---
 export const getMarket = () => api.get('/market')
 export const getGoldHistory = () => api.get('/gold-history')
+// Snapshot harian nilai portofolio — kontrak docs/handoff/kiosk-data-api.md §3
+export const getPortfolioHistory = (days = 30) => api.get('/portfolio-history', { params: { days } })
 
 // --- Report ---
 export const getReport = () => api.get('/report')

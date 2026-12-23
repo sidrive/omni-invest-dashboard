@@ -5,6 +5,7 @@ import AppSidebar from '@/components/layout/AppSidebar.vue'
 import AppBottomNav from '@/components/layout/AppBottomNav.vue'
 import ToastNotif from '@/components/ui/ToastNotif.vue'
 import StbDashboardView from '@/views/stb/StbDashboardView.vue'
+import KioskWideView from '@/views/kiosk/KioskWideView.vue'
 import WeatherCanvas from '@/components/weather/WeatherCanvas.vue'
 import { useWeatherOverlayStore } from '@/stores/weatherOverlay'
 import { useToast } from '@/composables/useToast'
@@ -17,7 +18,7 @@ provide('showToast', showToast)
 // STB/kiosk (1024x768, tanpa mouse/keyboard) mengganti seluruh layout dengan
 // tampilan 2-panel statis — tidak lewat router, murni deteksi viewport
 // on-mount/on-resize sesuai design handoff.
-const { isSTB } = useSTBMode()
+const { isSTB, isWide } = useSTBMode()
 
 // Cuaca (Open-Meteo) di-poll sekali di sini untuk kedua mode. Di STB,
 // kanvas efeknya dipasang di StbDashboardView (supaya bisa disembunyikan
@@ -28,7 +29,8 @@ onUnmounted(() => weatherStore.stopPolling())
 </script>
 
 <template>
-  <StbDashboardView v-if="isSTB" />
+  <KioskWideView v-if="isWide" />
+  <StbDashboardView v-else-if="isSTB" />
   <div v-else class="app-layout">
     <AppSidebar />
     <main class="app-main">
@@ -39,7 +41,7 @@ onUnmounted(() => weatherStore.stopPolling())
   </div>
 
   <!-- Efek cuaca tipis untuk layout normal (non-STB) -->
-  <div v-if="!isSTB" class="app-weather"><WeatherCanvas mode="ambient" /></div>
+  <div v-if="!isSTB && !isWide" class="app-weather"><WeatherCanvas mode="ambient" /></div>
 </template>
 
 <style>

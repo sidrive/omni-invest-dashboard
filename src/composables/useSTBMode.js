@@ -12,6 +12,8 @@ import { ref, onMounted, onUnmounted } from 'vue'
 // disarankan di README design handoff) alih-alih terus menambah rentang.
 export function useSTBMode() {
   const isSTB = ref(false)
+  // Layar lebar Full HD → KioskWideView tiga kolom (bukan layout STB 4:3)
+  const isWide = ref(false)
 
   function update() {
     const w = window.innerWidth
@@ -21,7 +23,8 @@ export function useSTBMode() {
     // 1920x1080 (Full HD): layar kiosk/TV 16:9. Rentang dilonggarkan di tinggi
     // karena browser fullscreen/kiosk kadang melaporkan sedikit kurang dari 1080.
     const isFullHdRange = w >= 1880 && w <= 1930 && h >= 940 && h <= 1090
-    isSTB.value = isDesktopTestRange || isRealStbRange || isFullHdRange
+    isSTB.value = isDesktopTestRange || isRealStbRange
+    isWide.value = isFullHdRange
   }
 
   onMounted(() => {
@@ -32,7 +35,7 @@ export function useSTBMode() {
     window.removeEventListener('resize', update)
   })
 
-  return { isSTB }
+  return { isSTB, isWide }
 }
 
 export function useClock() {

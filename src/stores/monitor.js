@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { getClients, getClusters, syncClients as apiSyncClients } from '@/api/monitor'
+import { getClients, getClusters, getClientStats, syncClients as apiSyncClients } from '@/api/monitor'
 import { parseDateSafe, offlineSince } from '@/utils/time'
 
 export const useMonitorStore = defineStore('monitor', () => {
@@ -11,6 +11,9 @@ export const useMonitorStore = defineStore('monitor', () => {
   const error = ref(null)
   const lastSyncAt = ref(null)
   let pollingTimer = null
+  // Statistik 24 jam (uptime, insiden per jam) — null sampai berhasil diambil
+  const stats = ref(null)
+  let statsTimer = null
 
   // ── Getters ──
   const online = computed(() => !error.value && lastSyncAt.value != null)
@@ -89,6 +92,27 @@ export const useMonitorStore = defineStore('monitor', () => {
     }
   }
 
+  async function fetchStats(hours = 24) {
+    try {
+      const res = await getClientStats(hours)
+      stats.value = res.data?.data ?? null
+    } catch (err) {
+      // Data lama dipertahankan; panel cukup jatuh ke angka saat ini
+      console.error('[MONITOR_FETCH_STATS_ERROR]', err)
+    }
+  }
+
+  function startStatsPolling(interval = 60000) {
+    if (statsTimer) return
+    fetchStats()
+    statsTimer = setInterval(fetchStats, interval)
+  }
+
+  function stopStatsPolling() {
+    clearInterval(statsTimer)
+    statsTimer = null
+  }
+
   function startPolling(interval = 10000) {
     if (pollingTimer) return
     fetchClients()
@@ -122,5 +146,9 @@ export const useMonitorStore = defineStore('monitor', () => {
     sync,
     startPolling,
     stopPolling,
+    stats,
+    fetchStats,
+    startStatsPolling,
+    stopStatsPolling,
   }
 })
