@@ -59,6 +59,12 @@ export const getReport = () => api.get('/report')
 export const getTransactions = () => api.get('/transactions')
 export const addTransaction = (data) => api.post('/transactions', data)
 
+// --- Rekonsiliasi Bibit (opsi-D tahap 1) ---
+// mode 'preview' → laporan delta saja; mode 'apply' → perbaiki portfolio
+// + sync Firestore + auto-trigger pipeline (semua di backend)
+export const reksaReconcile = (items, mode = 'preview') =>
+  api.post('/reksa-reconcile', { items, mode })
+
 // --- Pipeline ---
 // /api/run sekarang async di backend — balas cepat begitu pipeline mulai
 // jalan di background thread (bukan lagi nunggu Scavenger+Analyst+Messenger

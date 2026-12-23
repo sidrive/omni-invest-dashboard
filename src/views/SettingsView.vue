@@ -9,6 +9,7 @@ import StockSearchInput from '@/components/ui/StockSearchInput.vue'
 import AssetFormModal from '@/components/portfolio/AssetFormModal.vue'
 import PLPreviewModal from '@/components/portfolio/PLPreviewModal.vue'
 import ValasFormModal from '@/components/portfolio/ValasFormModal.vue'
+import BibitSyncPanel from '@/components/portfolio/BibitSyncPanel.vue'
 import { useMarketStore } from '@/stores/market'
 import { formatRupiah, formatJuta } from '@/utils/formatters'
 
@@ -24,6 +25,14 @@ const editValasItem  = ref(null)
 
 const FLAG_MAP = { USD: '🇺🇸', SGD: '🇸🇬', EUR: '🇪🇺', JPY: '🇯🇵' }
 const flagEmoji = (code) => FLAG_MAP[code] ?? '🏳️'
+
+// ── Sinkron Bibit (rekonsiliasi reksa dana) ───────────────
+async function onBibitApplied() {
+  // Backend sudah menulis portfolio + sync Firestore + trigger pipeline.
+  // Muat ulang data lokal & report supaya UI menampilkan nilai baru.
+  await portfolioStore.fetchPortfolio()
+  populateLocal()
+}
 
 function openAddValas() {
   editValasItem.value  = null
@@ -65,6 +74,7 @@ const TABS = [
   { key: 'valas',     label: '💱 Valas' },
   { key: 'target',    label: '⚖️ Target Alokasi' },
   { key: 'watchlist', label: '📡 Watchlist' },
+  { key: 'bibit',     label: '🔄 Sinkron Bibit' },
 ]
 const activeTab = ref('emas')
 
@@ -749,6 +759,14 @@ async function saveWatchlistChanges() {
 
       </div>
       <!-- /watchlist -->
+
+      <!-- ── SINKRON BIBIT ── -->
+      <div v-else-if="activeTab === 'bibit'" class="tab-content">
+        <BibitSyncPanel
+          :reksa="portfolioStore.reksaList"
+          @applied="onBibitApplied"
+        />
+      </div>
 
     </div><!-- /content -->
 

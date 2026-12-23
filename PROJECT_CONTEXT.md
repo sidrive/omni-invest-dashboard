@@ -339,6 +339,7 @@ Base URL: `import.meta.env.VITE_API_BASE_URL`
 | POST   | `/api/transactions`    | Tambah transaksi + update avg cost portfolio + auto-trigger pipeline  |
 | POST   | `/api/run`             | Trigger pipeline manual                                               |
 | GET    | `/api/portfolio-history` | Snapshot harian nilai portofolio (`?days=30`, default 30, maks 365; urut tanggal naik; data: `docs/handoff/kiosk-data-api.md` §3) |
+| POST   | `/api/reksa-reconcile` | Rekonsiliasi reksa dana vs Bibit — `{items:[{id, qty_unit, avg_buy_nab?/total_modal?}], mode: "preview"\|"apply"}`; apply menulis portfolio + sync Firestore + trigger pipeline |
 | GET    | `/api/gold-history`    | Historis harga emas harian                                            |
 | GET    | `/api/watchlist`       | Daftar saham & reksa dipantau                                         |
 | POST   | `/api/watchlist`       | Update watchlist                                                      |
@@ -632,6 +633,7 @@ generateSparklineData(changePct) // array 7 titik simulasi
 30. **jenis_aset di transaksi selalu lowercase** — `"saham"`, `"reksa"`, `"emas"`, `"valas"` (backend field_map pakai key ini)
 31. **field timestamp di collection transactions** Firestore adalah `"timestamp"` — bukan `"tanggal"` atau `"date"`
 32. **Dropdown kode TransactionForm** diisi dari `portfolioStore` sesuai `jenis_aset` — bukan hardcoded atau dari watchlist
+33. **Sinkron Bibit (opsi-D tahap 1)** — tab "🔄 Sinkron Bibit" di SettingsView (BibitSyncPanel): flow preview→apply via `/api/reksa-reconcile`; avg bisa diinput sebagai `avg_buy_nab` ATAU `total_modal` (avg = modal/qty); qty tanpa avg → avg lama dipertahankan + warning; backend yang menulis portfolio (JANGAN lewat savePortfolio biasa untuk alur ini)
 
 ---
 
