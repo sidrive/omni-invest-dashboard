@@ -60,3 +60,15 @@ export function since(input, now = Date.now()) {
   if (h < 24) return `${h}j ${min % 60}m`
   return `${Math.floor(h / 24)}h ${h % 24}j`
 }
+
+// Rupiah ringkas tanpa tanda, untuk angka pendamping persen:
+// < 1 juta ditulis penuh ("Rp. 124.250"), >= 1 juta disingkat satu desimal
+// ("Rp. 1,5 jt"), >= 1 miliar "Rp. 1,2 M". Arah naik/turun dibaca dari
+// persen & warnanya, jadi di sini selalu nilai mutlak.
+export function rpShort(n) {
+  if (n == null || Number.isNaN(Number(n))) return '—'
+  const a = Math.abs(n)
+  if (a >= 1e9) return `Rp. ${nf(1).format(a / 1e9)} M`
+  if (a >= 1e6) return `Rp. ${nf(1).format(a / 1e6)} jt`
+  return `Rp. ${Math.round(a).toLocaleString('id-ID')}`
+}

@@ -4,7 +4,7 @@ import { useReportStore } from '@/stores/report'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { usePortfolioHistoryStore } from '@/stores/portfolioHistory'
 import KioskSparkline from './KioskSparkline.vue'
-import { rp, rpSigned, pctSigned, hhmm } from '@/utils/kioskFormat'
+import { rp, rpSigned, rpShort, pctSigned, hhmm } from '@/utils/kioskFormat'
 
 // Kolom kiri kiosk 1080p: ringkasan Omni-Invest. Semua angka dari data yang
 // sudah ada (/report, /portfolio) + histori harian (/portfolio-history).
@@ -31,6 +31,14 @@ const change = computed(() => {
 
 const sparkValues = computed(() => history.days.map((d) => d.total_nilai))
 
+// Perubahan sepanjang rentang grafik: snapshot pertama → nilai live sekarang
+const rangeChange = computed(() => {
+  const first = history.days[0]
+  if (!first?.total_nilai || total.value == null || history.days.length < 2) return null
+  const diff = total.value - first.total_nilai
+  return { diff, pct: (diff / first.total_nilai) * 100 }
+})
+
 // ── Alokasi aktual vs target ──
 // aktual (dari engine) memakai key "reksadana"; target_allocation "reksa".
 const CLASSES = [
@@ -53,6 +61,7 @@ const classes = computed(() => {
       targetPct: target[c.target] ?? null,
       nilai: src.total_nilai ?? null,
       plPct: src.total_pl_pct ?? null,
+      plRp: src.total_pl ?? (src.total_nilai != null && src.total_modal != null ? src.total_nilai - src.total_modal : null),
     }
   })
 })
@@ -66,7 +75,9 @@ const allocNote = computed(() => {
     if (Math.abs(d) >= 5 && (!worst || Math.abs(d) > Math.abs(worst.d))) worst = { c, d }
   }
   if (!worst) return null
-  return `${worst.c.label} ${worst.d > 0 ? 'di atas' : 'di bawah'} target`
+  // Selisih dalam rupiah = selisih poin persen × total aset
+  const rpDiff = total.value != null ? rpShort((Math.abs(worst.d) / 100) * total.value) + ' ' : ''
+  return `${worst.c.label} ${rpDiff}${worst.d > 0 ? 'di atas' : 'di bawah'} target`
 })
 
 // ── Sinyal: prioritas critical/high dulu, lalu terbaru ──
@@ -99,7 +110,11 @@ const movers = computed(() => {
     .filter((i) => Number.isFinite(Number(i.pl_pct)))
     .sort((a, b) => Math.abs(b.pl_pct) - Math.abs(a.pl_pct))
     .slice(0, 3)
-    .map((i) => ({ name: i.ticker ? String(i.ticker).replace('.JK', '') : i.nama ?? i.kode ?? '—', pct: Number(i.pl_pct) }))
+    .map((i) => ({
+      name: i.ticker ? String(i.ticker).replace('.JK', '') : i.nama ?? i.kode ?? '—',
+      pct: Number(i.pl_pct),
+      plRp: i.pl ?? null,
+    }))
 })
 
 const updatedAt = computed(() => report.report?.analyzed_at ?? null)
@@ -134,7 +149,13 @@ const updatedAt = computed(() => report.report?.analyzed_at ?? null)
         </div>
       </div>
       <KioskSparkline class="ki-spark" :values="sparkValues" />
-      <div class="kk-sub">Nilai portofolio {{ sparkValues.length }} hari terakhir</div>
+      <div v-if="rangeChange" class="kk-sub">
+        {{ sparkValues.length }} hari:
+        <b :class="['mono', rangeChange.diff >= 0 ? 'up' : 'dn']">
+          {{ pctSigned(rangeChange.pct) }} <span class="ki-rp">({{ rpShort(rangeChange.diff) }})</span>
+        </b>
+      </div>
+      <div v-else class="kk-sub">Nilai portofolio {{ sparkValues.length }} hari terakhir</div>
     </div>
 
     <div class="kk-pn kk-pn--grow">
@@ -152,7 +173,9 @@ const updatedAt = computed(() => report.report?.analyzed_at ?? null)
           <span class="kk-sub mono">{{ c.pct.toFixed(0) }}% / {{ c.targetPct != null ? c.targetPct + '%' : '—' }}</span>
         </span>
         <span class="mono">{{ rp(c.nilai) }}</span>
-        <span :class="['mono', 'ki-pl', (c.plPct ?? 0) >= 0 ? 'up' : 'dn']">{{ pctSigned(c.plPct, 1) }}</span>
+        <span :class="['mono', 'ki-pl', (c.plPct ?? 0) >= 0 ? 'up' : 'dn']">
+          {{ pctSigned(c.plPct, 1) }}<span v-if="c.plRp != null" class="ki-rp"> ({{ rpShort(c.plRp) }})</span>
+        </span>
       </div>
 
       <div class="kk-ph ki-gap">
@@ -175,6 +198,7 @@ const updatedAt = computed(() => report.report?.analyzed_at ?? null)
           <div v-for="m in movers" :key="m.name" class="kk-tile">
             <span class="kk-sub ki-mv-name">{{ m.name }}</span>
             <b :class="['mono', m.pct >= 0 ? 'up' : 'dn']">{{ pctSigned(m.pct, 1) }}</b>
+            <span v-if="m.plRp != null" :class="['mono', 'ki-mv-rp', m.pct >= 0 ? 'up' : 'dn']">{{ rpShort(m.plRp) }}</span>
           </div>
         </div>
       </template>
@@ -188,18 +212,20 @@ const updatedAt = computed(() => report.report?.analyzed_at ?? null)
 .ki-stats b { display: block; font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ki-stats small { display: block; font-size: 16px; font-weight: 500; margin-top: 1px; }
 .ki-spark { margin-top: 10px; height: 46px; }
-.ki-alloc { display: flex; height: 20px; border-radius: 7px; overflow: hidden; margin: 2px 0 8px; background: #1d2830; }
+.ki-alloc { display: flex; height: 14px; border-radius: 6px; overflow: hidden; margin: 0 0 6px; background: #1d2830; }
 .ki-alloc i { display: block; height: 100%; }
 .ki-sw { width: 13px; height: 13px; border-radius: 3px; flex: none; }
-.ki-pl { width: 90px; text-align: right; }
-.ki-gap { margin-top: 10px; margin-bottom: 4px; }
-.ki-r { padding: 7px 0; }
+.ki-pl { width: 232px; text-align: right; white-space: nowrap; }
+.ki-rp { font-size: 16px; font-weight: 500; }
+.ki-gap { margin-top: 8px; margin-bottom: 4px; }
+.ki-r { padding: 6px 0; }
 .ki-tag { font-size: 15px; font-weight: 700; padding: 2px 9px; border-radius: 6px; flex: none; }
 .ki-tag--buy { background: rgba(52, 211, 153, 0.15); color: var(--kk-green); }
 .ki-tag--sell { background: rgba(248, 113, 113, 0.15); color: var(--kk-red); }
 .ki-tag--info { background: rgba(159, 176, 184, 0.12); color: var(--kk-t2); }
 .ki-movers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
-.ki-movers .kk-tile { padding: 9px 15px; }
-.ki-movers b { font-size: 24px; }
+.ki-movers .kk-tile { padding: 6px 15px; }
+.ki-movers b { font-size: 23px; line-height: 1.15; }
+.ki-mv-rp { display: block; font-size: 17px; font-weight: 600; }
 .ki-mv-name { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
